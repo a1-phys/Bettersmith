@@ -1,0 +1,181 @@
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { AppHeader } from "@/components/app-header";
+import { addSuggestedHabit, regeneratePlan } from "@/app/actions/workout";
+
+type Plan = {
+  motivation: string;
+  suggestedHabits: { name: string; reason: string }[];
+  starterRoutine: { title: string; exercises: { name: string; reps: string }[] };
+  weeklyPlan: {
+    day: string;
+    focus: string;
+    exercises: { name: string; sets: string; reps: string }[];
+  }[];
+};
+
+export default async function WorkoutPage() {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("onboarded")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  if (!profile?.onboarded) {
+    redirect("/onboarding");
+  }
+
+  let { data: latestPlan } = await supabase
+    .from("workout_plans")
+    .select("plan, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (!latestPlan) {
+    await regeneratePlan();
+    ({ data: latestPlan } = await supabase
+      .from("workout_plans")
+      .select("plan, created_at")
+      .eq("user_id", user.id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle());
+  }
+
+  const plan = latestPlan?.plan as Plan | undefined;
+
+  return (
+    <div className="min-h-screen bg-white dark:bg-stone-950">
+      <AppHeader />
+      <main className="mx-auto max-w-2xl px-6 py-10">
+        <div className="mb-8 flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-semibold text-stone-900 dark:text-white">Your plan</h1>
+            <p className="text-sm text-stone-500">
+              Generated for your goals — regenerate anytime.
+            </p>
+          </div>
+          <form action={regeneratePlan}>
+            <button
+              type="submit"
+              className="rounded-md border border-stone-200 dark:border-stone-800 px-3 py-2 text-xs font-medium text-stone-900 dark:text-white transition-colors hover:bg-stone-100 dark:hover:bg-stone-900"
+            >
+              Regenerate
+            </button>
+          </form>
+        </div>
+
+        {!plan && (
+          <p className="rounded-xl border border-dashed border-stone-200 dark:border-stone-800 px-4 py-8 text-center text-sm text-stone-500">
+            {process.env.GEMINI_API_KEY
+              ? "Couldn't generate a plan just now — try Regenerate."
+              : "GEMINI_API_KEY isn't configured on the server yet."}
+          </p>
+        )}
+
+        {plan && (
+          <div className="space-y-8">
+            <p className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-stone-800 dark:text-stone-200">
+              {plan.motivation}
+            </p>
+
+            <section>
+              <h2 className="mb-3 text-sm font-medium text-stone-900 dark:text-white">
+                Suggested habits
+              </h2>
+              <ul className="space-y-2">
+                {plan.suggestedHabits.map((habit) => (
+                  <li
+                    key={habit.name}
+                    className="flex items-center justify-between rounded-xl border border-stone-200 dark:border-stone-800 px-4 py-3"
+                  >
+                    <div>
+                      <p className="text-sm font-medium text-stone-900 dark:text-white">
+                        {habit.name}
+                      </p>
+                      <p className="text-xs text-stone-500">{habit.reason}</p>
+                    </div>
+                    <form action={addSuggestedHabit.bind(null, habit.name)}>
+                      <button
+                        type="submit"
+                        className="rounded-md border border-stone-200 dark:border-stone-800 px-3 py-1.5 text-xs font-medium text-stone-900 dark:text-white transition-colors hover:bg-stone-100 dark:hover:bg-stone-900"
+                      >
+                        Add
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section>
+              <h2 className="mb-3 text-sm font-medium text-stone-900 dark:text-white">
+                {plan.starterRoutine.title}
+              </h2>
+              <ul className="space-y-2">
+                {plan.starterRoutine.exercises.map((ex) => (
+                  <li
+                    key={ex.name}
+                    className="flex items-center justify-between rounded-lg border border-stone-100 dark:border-stone-900 bg-stone-100/40 dark:bg-stone-900/40 px-3 py-2 text-sm"
+                  >
+                    <span className="text-stone-800 dark:text-stone-200">{ex.name}</span>
+                    <span className="text-stone-500">{ex.reps}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section>
+              <h2 className="mb-3 text-sm font-medium text-stone-900 dark:text-white">
+                Weekly plan
+              </h2>
+              <div className="space-y-3">
+                {plan.weeklyPlan.map((day) => (
+                  <div
+                    key={day.day}
+                    className="rounded-xl border border-stone-200 dark:border-stone-800 p-4"
+                  >
+                    <div className="mb-2 flex items-baseline justify-between">
+                      <span className="text-sm font-medium text-stone-900 dark:text-white">
+                        {day.day}
+                      </span>
+                      <span className="text-xs text-stone-500">
+                        {day.focus}
+                      </span>
+                    </div>
+                    {day.exercises.length > 0 && (
+                      <ul className="space-y-1">
+                        {day.exercises.map((ex) => (
+                          <li
+                            key={ex.name}
+                            className="flex items-center justify-between text-xs text-stone-600 dark:text-stone-400"
+                          >
+                            <span>{ex.name}</span>
+                            <span>
+                              {ex.sets} × {ex.reps}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
