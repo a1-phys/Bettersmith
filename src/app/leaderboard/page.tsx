@@ -27,7 +27,7 @@ export default async function LeaderboardPage() {
       <AppHeader />
 
       <main className="mx-auto max-w-2xl px-6 py-10">
-        <h1 className="mb-1 flex items-center gap-2 text-2xl font-semibold text-stone-900 dark:text-white">
+        <h1 className="mb-1 flex items-center gap-2 text-2xl font-bold tracking-tight text-stone-900 dark:text-white">
           <TrophyIcon className="h-6 w-6 text-amber-500" />
           Leaderboard
         </h1>
@@ -48,20 +48,20 @@ export default async function LeaderboardPage() {
             return (
               <li
                 key={profile.id}
-                className={`flex items-center justify-between rounded-xl border px-4 py-3 transition-colors ${
+                className={`flex items-center justify-between rounded-xl border px-4 py-3 shadow-sm transition-all dark:shadow-none ${
                   isCurrentUser
                     ? "border-amber-500/50 bg-amber-500/5"
-                    : "border-stone-200 dark:border-stone-800 hover:border-stone-300 dark:hover:border-stone-700"
+                    : "border-stone-200 bg-white hover:border-stone-300 hover:shadow dark:border-stone-800 dark:bg-stone-900/30 dark:hover:border-stone-700"
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <span className="w-6 text-sm text-stone-500">
+                  <span className="w-6 text-sm font-medium text-stone-500">
                     {RANK_MEDALS[index] ?? index + 1}
                   </span>
                   <span className="text-sm font-medium text-stone-900 dark:text-white">
                     {profile.display_name ?? "Member"}
                     {isCurrentUser && (
-                      <span className="ml-2 text-xs text-amber-400">
+                      <span className="ml-2 text-xs text-amber-500 dark:text-amber-400">
                         (you)
                       </span>
                     )}
@@ -69,7 +69,7 @@ export default async function LeaderboardPage() {
                 </div>
                 <div className="flex items-center gap-3 text-xs text-stone-500">
                   <span>Lvl {levelForXp(profile.xp)}</span>
-                  <span className="text-stone-900 dark:text-white">{profile.xp} XP</span>
+                  <span className="font-semibold text-stone-900 dark:text-white">{profile.xp} XP</span>
                 </div>
               </li>
             );

@@ -86,7 +86,7 @@ export function OutfitCritique() {
       {error && <p className="text-sm text-red-400">{error}</p>}
 
       {critique && (
-        <div className="relative space-y-3 rounded-xl border border-stone-200 dark:border-stone-800 p-4">
+        <div className="relative space-y-3 rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900/30 dark:shadow-none">
           <button
             onClick={reset}
             aria-label="Dismiss"
@@ -96,7 +96,7 @@ export function OutfitCritique() {
           </button>
           <div className="flex items-center justify-between pr-6">
             <span className="text-sm font-medium text-stone-900 dark:text-white">Score</span>
-            <span className="text-lg font-semibold text-stone-900 dark:text-white">
+            <span className="text-lg font-bold text-amber-500">
               {critique.score}/10
             </span>
           </div>

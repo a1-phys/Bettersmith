@@ -7,6 +7,7 @@ const protectedRoutes = [
   "/outfit",
   "/food",
   "/nutrition",
+  "/posture",
   "/leaderboard",
   "/settings",
   "/onboarding",

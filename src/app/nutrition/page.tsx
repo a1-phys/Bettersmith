@@ -52,7 +52,7 @@ export default async function NutritionPage() {
       <main className="mx-auto max-w-2xl px-6 py-10">
         <div className="mb-8 flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-semibold text-stone-900 dark:text-white">
+            <h1 className="text-2xl font-bold tracking-tight text-stone-900 dark:text-white">
               Nutrition
             </h1>
             <p className="text-sm text-stone-500">
@@ -63,13 +63,13 @@ export default async function NutritionPage() {
           </div>
           <Link
             href="/settings"
-            className="rounded-md border border-stone-200 dark:border-stone-800 px-3 py-2 text-xs font-medium text-stone-900 dark:text-white transition-colors hover:bg-stone-100 dark:hover:bg-stone-900"
+            className="rounded-md border border-stone-200 bg-white px-3 py-2 text-xs font-medium text-stone-900 shadow-sm transition-colors hover:bg-stone-100 dark:border-stone-800 dark:bg-stone-900/30 dark:text-white dark:shadow-none dark:hover:bg-stone-900"
           >
             Edit goal
           </Link>
         </div>
 
-        <div className="mb-8 rounded-xl border border-stone-200 dark:border-stone-800 p-4">
+        <div className="mb-8 rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900/30 dark:shadow-none">
           <svg viewBox="0 0 336 140" className="w-full">
             {goal && (
               <line
@@ -118,7 +118,7 @@ export default async function NutritionPage() {
           </div>
         </div>
 
-        <h2 className="mb-3 text-sm font-medium text-stone-900 dark:text-white">
+        <h2 className="mb-3 text-sm font-semibold text-stone-900 dark:text-white">
           Recent scans
         </h2>
         {(!logs || logs.length === 0) && (

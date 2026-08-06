@@ -7,7 +7,7 @@ export default function OutfitPage() {
       <AppHeader />
       <main className="flex flex-col items-center gap-6 px-4 py-12">
         <div className="w-full max-w-md">
-          <h1 className="mb-1 text-2xl font-semibold text-stone-900 dark:text-white">
+          <h1 className="mb-1 text-2xl font-bold tracking-tight text-stone-900 dark:text-white">
             Outfit critique
           </h1>
           <p className="mb-6 text-sm text-stone-500">

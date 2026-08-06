@@ -16,7 +16,7 @@ export default async function OnboardingPage() {
     <div className="flex min-h-screen items-center justify-center bg-white dark:bg-stone-950 px-4 py-12">
       <div className="w-full max-w-md space-y-6">
         <div>
-          <h1 className="text-2xl font-semibold text-stone-900 dark:text-white">
+          <h1 className="text-2xl font-bold tracking-tight text-stone-900 dark:text-white">
             Tell us about yourself
           </h1>
           <p className="mt-1 text-sm text-stone-500">
@@ -24,7 +24,10 @@ export default async function OnboardingPage() {
           </p>
         </div>
 
-        <form action={completeOnboarding} className="space-y-5">
+        <form
+          action={completeOnboarding}
+          className="space-y-5 rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900/30 dark:shadow-none"
+        >
           <div>
             <label className="mb-1 block text-sm text-stone-700 dark:text-stone-300">
               Experience level

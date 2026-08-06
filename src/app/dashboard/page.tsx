@@ -1,8 +1,10 @@
 import type { ComponentType } from "react";
 import { redirect } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/app-header";
 import { LevelUpToast } from "@/components/level-up-toast";
+import { StreakHeatmap } from "@/components/streak-heatmap";
 import {
   CheckCircleIcon,
   DumbbellIcon,
@@ -10,7 +12,7 @@ import {
   SproutIcon,
 } from "@/components/icons";
 import { createHabit, deleteHabit, logHabitToday } from "@/app/actions/habits";
-import { logPushups } from "@/app/actions/pushups";
+import { logExercise, type Exercise } from "@/app/actions/exercise";
 import { computeStreak, daysAgoDateOnly, todayDateOnly } from "@/lib/habits";
 import { levelForXp, levelProgress, titleForLevel } from "@/lib/xp";
 import { computeBadges } from "@/lib/badges";
@@ -30,6 +32,12 @@ const BADGE_ICONS: Record<string, ComponentType<{ className?: string }>> = {
   "streak-30": FlameIcon,
   "pushups-100": DumbbellIcon,
   "pushups-1000": DumbbellIcon,
+};
+
+const EXERCISE_LABELS: Record<Exercise, string> = {
+  pushup: "Push-up",
+  situp: "Sit-up",
+  squat: "Squat",
 };
 
 type ActivityItem = {
@@ -68,7 +76,7 @@ export default async function DashboardPage() {
   const cutoff = daysAgoDateOnly(400);
   const habitNameById = new Map((habits ?? []).map((h) => [h.id, h.name]));
 
-  const [{ data: logs }, { data: profile }, { data: pushups }, { data: recentLogs }] =
+  const [{ data: logs }, { data: profile }, { data: exercises }, { data: recentLogs }] =
     await Promise.all([
       habitIds.length > 0
         ? supabase
@@ -81,10 +89,14 @@ export default async function DashboardPage() {
           }),
       supabase
         .from("profiles")
-        .select("xp, display_name")
+        .select("xp, display_name, daily_calorie_goal")
         .eq("id", user.id)
         .maybeSingle(),
-      supabase.from("pushup_logs").select("reps").eq("user_id", user.id),
+      supabase
+        .from("exercise_logs")
+        .select("id, exercise, reps, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false }),
       habitIds.length > 0
         ? supabase
             .from("habit_logs")
@@ -97,26 +109,35 @@ export default async function DashboardPage() {
           }),
     ]);
 
-  const { data: recentPushups } = await supabase
-    .from("pushup_logs")
-    .select("id, reps, created_at")
+  const today = todayDateOnly();
+
+  const { data: todaysFood } = await supabase
+    .from("food_logs")
+    .select("calories")
     .eq("user_id", user.id)
-    .order("created_at", { ascending: false })
-    .limit(5);
+    .gte("created_at", `${today}T00:00:00Z`);
 
   const logsByHabit = new Map<string, string[]>();
+  const activityByDate = new Map<string, number>();
   for (const log of logs ?? []) {
     const list = logsByHabit.get(log.habit_id) ?? [];
     list.push(log.logged_date);
     logsByHabit.set(log.habit_id, list);
+    activityByDate.set(
+      log.logged_date,
+      (activityByDate.get(log.logged_date) ?? 0) + 1,
+    );
   }
-
-  const today = todayDateOnly();
   const xp = profile?.xp ?? 0;
   const level = levelForXp(xp);
   const title = titleForLevel(level);
   const progress = Math.round(levelProgress(xp) * 100);
-  const totalPushups = (pushups ?? []).reduce((sum, p) => sum + p.reps, 0);
+  const totalPushups = (exercises ?? [])
+    .filter((e) => e.exercise === "pushup")
+    .reduce((sum, e) => sum + e.reps, 0);
+  const repsToday = (exercises ?? [])
+    .filter((e) => e.created_at.slice(0, 10) === today)
+    .reduce((sum, e) => sum + e.reps, 0);
   const maxStreak = Math.max(
     0,
     ...(habits ?? []).map((h) => computeStreak(logsByHabit.get(h.id) ?? [])),
@@ -127,6 +148,12 @@ export default async function DashboardPage() {
     totalPushups,
   });
 
+  const habitsDoneToday = (habits ?? []).filter((h) =>
+    (logsByHabit.get(h.id) ?? []).includes(today),
+  ).length;
+  const caloriesToday = (todaysFood ?? []).reduce((sum, f) => sum + f.calories, 0);
+  const calorieGoal = profile?.daily_calorie_goal ?? null;
+
   const activity: ActivityItem[] = [
     ...(recentLogs ?? []).map((log) => ({
       id: `habit-${log.id}`,
@@ -134,10 +161,10 @@ export default async function DashboardPage() {
       createdAt: log.created_at,
       icon: CheckCircleIcon,
     })),
-    ...(recentPushups ?? []).map((p) => ({
-      id: `pushup-${p.id}`,
-      label: `Logged ${p.reps} push-up${p.reps === 1 ? "" : "s"}`,
-      createdAt: p.created_at,
+    ...(exercises ?? []).slice(0, 5).map((e) => ({
+      id: `exercise-${e.id}`,
+      label: `Logged ${e.reps} ${EXERCISE_LABELS[e.exercise as Exercise]}${e.reps === 1 ? "" : "s"}`,
+      createdAt: e.created_at,
       icon: DumbbellIcon,
     })),
   ]
@@ -150,6 +177,57 @@ export default async function DashboardPage() {
       <AppHeader />
 
       <main className="mx-auto max-w-2xl px-6 py-10">
+        <h1 className="mb-1 text-2xl font-bold tracking-tight text-stone-900 dark:text-white">
+          Dashboard
+        </h1>
+        <p className="mb-4 text-sm text-stone-500">
+          {new Date().toLocaleDateString(undefined, {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+          })}
+        </p>
+
+        <div className="mb-4 grid grid-cols-3 gap-3">
+          <div className="rounded-xl border border-stone-200 bg-white p-3 text-center shadow-sm dark:border-stone-800 dark:bg-stone-900/30 dark:shadow-none">
+            <p className="text-xl font-bold text-stone-900 dark:text-white">
+              {habitsDoneToday}/{habits?.length ?? 0}
+            </p>
+            <p className="text-[11px] text-stone-500">Habits done</p>
+          </div>
+          <Link
+            href="/nutrition"
+            className="rounded-xl border border-stone-200 bg-white p-3 text-center shadow-sm transition-all hover:shadow dark:border-stone-800 dark:bg-stone-900/30 dark:shadow-none"
+          >
+            <p className="text-xl font-bold text-stone-900 dark:text-white">
+              {caloriesToday}
+              {calorieGoal && (
+                <span className="text-xs font-normal text-stone-500">
+                  {" "}
+                  /{calorieGoal}
+                </span>
+              )}
+            </p>
+            <p className="text-[11px] text-stone-500">Calories today</p>
+          </Link>
+          <Link
+            href="/workout"
+            className="rounded-xl border border-stone-200 bg-white p-3 text-center shadow-sm transition-all hover:shadow dark:border-stone-800 dark:bg-stone-900/30 dark:shadow-none"
+          >
+            <p className="text-xl font-bold text-stone-900 dark:text-white">
+              {repsToday}
+            </p>
+            <p className="text-[11px] text-stone-500">Reps today · view plan</p>
+          </Link>
+        </div>
+
+        <div className="mb-8 rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900/30 dark:shadow-none">
+          <p className="mb-2 text-xs font-medium text-stone-500">
+            Activity, last 16 weeks
+          </p>
+          <StreakHeatmap countsByDate={activityByDate} />
+        </div>
+
         <div className="mb-8 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/30 p-5 shadow-sm dark:shadow-none">
           <div className="mb-2.5 flex items-baseline justify-between">
             <span className="text-sm font-semibold text-stone-900 dark:text-white">
@@ -185,7 +263,7 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        <h1 className="mb-1 text-2xl font-bold tracking-tight text-stone-900 dark:text-white">Habits</h1>
+        <h2 className="mb-1 text-xl font-bold tracking-tight text-stone-900 dark:text-white">Habits</h2>
         <p className="mb-8 text-sm text-stone-500">
           Track daily streaks. Consistency compounds.
         </p>
@@ -268,12 +346,22 @@ export default async function DashboardPage() {
         <div className="mt-10 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/30 p-4 shadow-sm dark:shadow-none">
           <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white">
             <DumbbellIcon className="h-4 w-4 text-amber-500" />
-            Quick log: push-ups
+            Quick log: exercise
           </h2>
           <p className="mb-3 text-xs text-stone-500">
-            {totalPushups} total · 1 XP per rep
+            {totalPushups} push-ups total · push-ups earn the most XP per rep, then
+            sit-ups, then squats
           </p>
-          <form action={logPushups} className="flex gap-2">
+          <form action={logExercise} className="flex gap-2">
+            <select
+              name="exercise"
+              defaultValue="pushup"
+              className="rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-white outline-none focus:border-amber-500/60"
+            >
+              <option value="pushup">Push-ups</option>
+              <option value="situp">Sit-ups</option>
+              <option value="squat">Squats</option>
+            </select>
             <input
               name="reps"
               type="number"

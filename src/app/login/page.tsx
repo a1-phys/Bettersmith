@@ -14,11 +14,11 @@ export default async function LoginPage({
         <div className="text-center">
           <Link
             href="/"
-            className="text-sm font-semibold tracking-tight text-stone-900 dark:text-white"
+            className="text-2xl font-bold tracking-tight text-stone-900 dark:text-white"
           >
-            Vantage AI
+            Vantage <span className="text-amber-500">AI</span>
           </Link>
-          <h1 className="mt-4 text-2xl font-semibold text-stone-900 dark:text-white">Log in</h1>
+          <h1 className="mt-4 text-2xl font-bold tracking-tight text-stone-900 dark:text-white">Log in</h1>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
             Welcome back. Enter your details below.
           </p>
@@ -35,7 +35,10 @@ export default async function LoginPage({
           </p>
         )}
 
-        <form action={login} className="space-y-4">
+        <form
+          action={login}
+          className="space-y-4 rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-stone-800 dark:bg-stone-900/30 dark:shadow-none"
+        >
           <div>
             <label htmlFor="email" className="block text-sm text-stone-700 dark:text-stone-300">
               Email
@@ -45,7 +48,7 @@ export default async function LoginPage({
               name="email"
               type="email"
               required
-              className="mt-1 w-full rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-stone-900 dark:text-white outline-none focus:border-stone-500"
+              className="mt-1 w-full rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-stone-900 dark:text-white outline-none focus:border-amber-500/60"
             />
           </div>
           <div>
@@ -60,12 +63,12 @@ export default async function LoginPage({
               name="password"
               type="password"
               required
-              className="mt-1 w-full rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-stone-900 dark:text-white outline-none focus:border-stone-500"
+              className="mt-1 w-full rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-stone-900 dark:text-white outline-none focus:border-amber-500/60"
             />
           </div>
           <button
             type="submit"
-            className="w-full rounded-md bg-amber-500 px-3 py-2 text-sm font-medium text-stone-950 hover:bg-amber-400"
+            className="w-full rounded-md bg-amber-500 px-3 py-2 text-sm font-medium text-stone-950 transition-colors hover:bg-amber-400"
           >
             Log in
           </button>
