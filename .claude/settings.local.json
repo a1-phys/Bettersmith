@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm -v)",
+      "Bash(ls -ld /usr/local/bin; test -w /usr/local/bin && echo WRITABLE || echo NOT_WRITABLE)",
+      "Bash(mkdir -p ~/.local/bin)",
+      "Bash(ln -sf ~/.nvm/versions/node/v24.19.0/bin/node ~/.local/bin/node)",
+      "Bash(ln -sf ~/.nvm/versions/node/v24.19.0/bin/npm ~/.local/bin/npm)",
+      "Bash(ln -sf ~/.nvm/versions/node/v24.19.0/bin/npx ~/.local/bin/npx)",
+      "Bash(npx -v)",
+      "Bash(npx --yes create-next-app@latest . --typescript --tailwind --eslint --app --src-dir --import-alias \"@/*\" --use-npm --yes)"
+    ]
+  }
+}
