@@ -49,7 +49,7 @@ export function CoachChat() {
   }
 
   return (
-    <div className="flex h-[70vh] w-full max-w-2xl flex-col rounded-lg border border-stone-200 dark:border-stone-800">
+    <div className="flex h-[70vh] w-full max-w-2xl flex-col rounded-xl border border-stone-200 bg-white shadow-sm dark:border-stone-800 dark:bg-stone-900/30 dark:shadow-none">
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {messages.length === 0 && (
           <p className="text-sm text-stone-500">
@@ -61,15 +61,15 @@ export function CoachChat() {
             key={i}
             className={
               m.role === "user"
-                ? "ml-auto max-w-[80%] rounded-lg bg-amber-500 px-3 py-2 text-sm text-stone-950"
-                : "mr-auto max-w-[80%] rounded-lg bg-stone-100 dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-white"
+                ? "ml-auto max-w-[80%] rounded-lg bg-amber-500 px-3 py-2 text-sm font-medium text-stone-950 shadow-sm"
+                : "mr-auto max-w-[80%] rounded-lg bg-stone-100 px-3 py-2 text-sm text-stone-900 dark:bg-stone-900 dark:text-white"
             }
           >
             {m.content}
           </div>
         ))}
         {pending && (
-          <div className="mr-auto max-w-[80%] rounded-lg bg-stone-100 dark:bg-stone-900 px-3 py-2 text-sm text-stone-500">
+          <div className="mr-auto max-w-[80%] rounded-lg bg-stone-100 px-3 py-2 text-sm text-stone-500 dark:bg-stone-900">
             Thinking…
           </div>
         )}
@@ -77,13 +77,13 @@ export function CoachChat() {
       </div>
       <form
         onSubmit={sendMessage}
-        className="flex gap-2 border-t border-stone-200 dark:border-stone-800 p-3"
+        className="flex gap-2 border-t border-stone-200 p-3 dark:border-stone-800"
       >
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Message your coach…"
-          className="flex-1 rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-white outline-none focus:border-stone-500"
+          className="flex-1 rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-white outline-none focus:border-amber-500/60"
         />
         <button
           type="submit"

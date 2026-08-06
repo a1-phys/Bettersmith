@@ -128,6 +128,21 @@ export function CloseIcon({ className = base }: IconProps) {
   );
 }
 
+export function PostureIcon({ className = base }: IconProps) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <circle cx="12" cy="4" r="2" stroke="currentColor" strokeWidth="1.6" />
+      <path
+        d="M12 6v6m0 0-3.5 3.5M12 12l3.5 3.5M9 9h6M12 15.5V21"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function SproutIcon({ className = base }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
