@@ -150,17 +150,17 @@ export default async function DashboardPage() {
       <AppHeader />
 
       <main className="mx-auto max-w-2xl px-6 py-10">
-        <div className="mb-8 rounded-xl border border-stone-200 dark:border-stone-800 p-4">
-          <div className="mb-2 flex items-baseline justify-between">
-            <span className="text-sm font-medium text-stone-900 dark:text-white">
+        <div className="mb-8 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/30 p-5 shadow-sm dark:shadow-none">
+          <div className="mb-2.5 flex items-baseline justify-between">
+            <span className="text-sm font-semibold text-stone-900 dark:text-white">
               Level {level}{" "}
-              <span className="text-stone-500">· {title}</span>
+              <span className="font-normal text-stone-500">· {title}</span>
             </span>
             <span className="text-xs text-stone-500">{xp} XP</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-900">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-stone-100 dark:bg-stone-900">
             <div
-              className="h-full rounded-full bg-amber-500 transition-all"
+              className="h-full rounded-full bg-gradient-to-r from-amber-500 to-amber-400 transition-all"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -185,14 +185,14 @@ export default async function DashboardPage() {
           )}
         </div>
 
-        <h1 className="mb-1 text-2xl font-semibold text-stone-900 dark:text-white">Habits</h1>
+        <h1 className="mb-1 text-2xl font-bold tracking-tight text-stone-900 dark:text-white">Habits</h1>
         <p className="mb-8 text-sm text-stone-500">
           Track daily streaks. Consistency compounds.
         </p>
 
         <form
           action={createHabit}
-          className="mb-8 flex gap-2 rounded-xl border border-stone-200 dark:border-stone-800 p-3"
+          className="mb-8 flex gap-2 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/30 p-3 shadow-sm dark:shadow-none"
         >
           <input
             name="name"
@@ -223,7 +223,7 @@ export default async function DashboardPage() {
             return (
               <li
                 key={habit.id}
-                className="flex items-center justify-between rounded-xl border border-stone-200 dark:border-stone-800 px-4 py-3 transition-colors hover:border-stone-300 dark:hover:border-stone-700"
+                className="flex items-center justify-between rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/30 px-4 py-3 shadow-sm transition-all hover:border-stone-300 hover:shadow dark:shadow-none dark:hover:border-stone-700"
               >
                 <div>
                   <p className="text-sm font-medium text-stone-900 dark:text-white">
@@ -245,7 +245,7 @@ export default async function DashboardPage() {
                     <button
                       type="submit"
                       disabled={doneToday}
-                      className="rounded-md border border-stone-200 dark:border-stone-800 px-3 py-1.5 text-xs font-medium text-stone-900 dark:text-white transition-colors hover:bg-stone-100 dark:hover:bg-stone-900 disabled:cursor-default disabled:border-emerald-900 disabled:bg-emerald-500/10 disabled:text-emerald-400"
+                      className="rounded-md border border-amber-500/40 px-3 py-1.5 text-xs font-medium text-amber-600 dark:text-amber-400 transition-colors hover:bg-amber-500/10 disabled:cursor-default disabled:border-emerald-500/30 disabled:bg-emerald-500/10 disabled:text-emerald-600 dark:disabled:text-emerald-400"
                     >
                       {doneToday ? "Done today" : "Mark done"}
                     </button>
@@ -265,9 +265,9 @@ export default async function DashboardPage() {
           })}
         </ul>
 
-        <div className="mt-10 rounded-xl border border-stone-200 dark:border-stone-800 p-4">
-          <h2 className="mb-1 flex items-center gap-2 text-sm font-medium text-stone-900 dark:text-white">
-            <DumbbellIcon />
+        <div className="mt-10 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/30 p-4 shadow-sm dark:shadow-none">
+          <h2 className="mb-1 flex items-center gap-2 text-sm font-semibold text-stone-900 dark:text-white">
+            <DumbbellIcon className="h-4 w-4 text-amber-500" />
             Quick log: push-ups
           </h2>
           <p className="mb-3 text-xs text-stone-500">
@@ -293,7 +293,7 @@ export default async function DashboardPage() {
 
         {activity.length > 0 && (
           <div className="mt-10">
-            <h2 className="mb-3 text-sm font-medium text-stone-900 dark:text-white">
+            <h2 className="mb-3 text-sm font-semibold text-stone-900 dark:text-white">
               Recent activity
             </h2>
             <ul className="space-y-2">
