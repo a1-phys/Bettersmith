@@ -17,7 +17,7 @@ export function AppHeader() {
   return (
     <header className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 px-6 py-4">
       <Link href="/dashboard" className="text-lg font-bold tracking-tight text-stone-900 dark:text-white">
-        Vantage <span className="text-amber-500">AI</span>
+        Better<span className="text-amber-500">smith</span>
       </Link>
       <nav className="flex items-center gap-5 text-sm">
         {NAV_LINKS.map((link) => (

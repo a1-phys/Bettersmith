@@ -1,6 +1,6 @@
 # Security
 
-Vantage AI is an unfinished beta. Only the latest version gets security fixes.
+Bettersmith is an unfinished beta. Only the latest version gets security fixes.
 
 | Version | Supported |
 | --- | --- |

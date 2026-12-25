@@ -13,7 +13,7 @@ export function LegalPage({
     <main className="min-h-screen bg-white px-6 py-10 dark:bg-stone-950">
       <div className="mx-auto max-w-2xl space-y-6 text-sm leading-relaxed text-stone-700 dark:text-stone-300">
         <Link href="/" className="text-xs text-stone-500 underline">
-          Vantage AI
+          Bettersmith
         </Link>
         <h1 className="text-2xl font-bold tracking-tight text-stone-900 dark:text-white">
           {title}

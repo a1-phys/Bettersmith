@@ -1,10 +1,10 @@
-# Vantage AI
+# Bettersmith
 
 > [!WARNING]
 > **Beta, in active development. Not finished and not ready for public use.**
 > Current version: `0.3.0-beta.1`. Expect bugs, missing features, breaking changes and possible data loss.
 
-A self-improvement web app: habit streaks, exercise and calorie logging, an XP leaderboard, and AI feedback on workouts, meals, outfits and posture.
+A self-improvement web app, called Vantage AI until version `0.3.0-beta.1`: habit streaks, exercise and calorie logging, an XP leaderboard, and AI feedback on workouts, meals, outfits and posture.
 
 **It isn't medical advice.** AI feedback can be wrong, and no doctor, dietitian, physiotherapist or other professional checks it. The app is for people aged 18 and over.
 
@@ -12,7 +12,7 @@ A self-improvement web app: habit streaks, exercise and calorie logging, an XP l
 
 | Version | Date | State | What it is |
 | --- | --- | --- | --- |
-| `0.3.0-beta.1` | 25 Dec 2026 | **Current beta** | Password reset, security fixes, consent and privacy, beta labelling |
+| `0.3.0-beta.1` | 25 Dec 2026 | **Current beta** | New name, password reset, security fixes, consent and privacy, beta labelling |
 | `0.2.0` | 6 Aug 2026 | Superseded, insecure | Posture check, activity heatmap, more exercises |
 | `0.1.1` | 6 Aug 2026 | Superseded, insecure | Dashboard polish |
 | `0.1.0` | 6 Aug 2026 | Superseded, insecure | First working build |
@@ -50,4 +50,4 @@ Please report problems privately. See [SECURITY.md](SECURITY.md).
 
 No licence is granted. All rights reserved.
 
-Vantage AI is an independent project. It isn't affiliated with or endorsed by any other product or company, including those with similar names.
+Bettersmith is an independent project. It isn't affiliated with or endorsed by any other product or company, including those with similar names.
