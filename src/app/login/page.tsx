@@ -52,12 +52,20 @@ export default async function LoginPage({
             />
           </div>
           <div>
-            <label
-              htmlFor="password"
-              className="block text-sm text-stone-700 dark:text-stone-300"
-            >
-              Password
-            </label>
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="password"
+                className="block text-sm text-stone-700 dark:text-stone-300"
+              >
+                Password
+              </label>
+              <Link
+                href="/forgot-password"
+                className="text-xs text-amber-600 dark:text-amber-400 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <input
               id="password"
               name="password"
