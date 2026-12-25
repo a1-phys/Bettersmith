@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Vantage AI (Beta)",
+  title: "Bettersmith (Beta)",
   description: "Habit tracking and AI coaching. Unfinished beta, in development.",
   robots: { index: false, follow: false },
 };

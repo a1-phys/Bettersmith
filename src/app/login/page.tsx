@@ -17,7 +17,7 @@ export default async function LoginPage({
             href="/"
             className="text-2xl font-bold tracking-tight text-stone-900 dark:text-white"
           >
-            Vantage <span className="text-amber-500">AI</span>
+            Better<span className="text-amber-500">smith</span>
           </Link>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-stone-900 dark:text-white">Log in</h1>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">

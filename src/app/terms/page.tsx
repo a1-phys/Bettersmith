@@ -8,7 +8,7 @@ export default function TermsPage() {
     <LegalPage title="Beta terms">
       <LegalSection heading="This is an unfinished beta">
         <p>
-          Vantage AI is run by {operator.name} ({operator.email}). It is still
+          Bettersmith is run by {operator.name} ({operator.email}). It is still
           being built and tested. Features may change, break or disappear, and
           your data could be lost. Don&apos;t rely on it for anything important.
         </p>

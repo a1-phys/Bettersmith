@@ -17,7 +17,7 @@ export default async function ForgotPasswordPage({
             href="/"
             className="text-2xl font-bold tracking-tight text-stone-900 dark:text-white"
           >
-            Vantage <span className="text-amber-500">AI</span>
+            Better<span className="text-amber-500">smith</span>
           </Link>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-stone-900 dark:text-white">
             Reset your password

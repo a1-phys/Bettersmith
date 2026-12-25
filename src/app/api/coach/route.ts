@@ -9,7 +9,7 @@ const MAX_MESSAGES = 39;
 const MAX_MESSAGE_LENGTH = 4000;
 
 const COACH_SYSTEM_PROMPT =
-  "You are the AI coach inside Vantage AI, a habit-tracking and self-improvement app. " +
+  "You are the AI coach inside Bettersmith, a habit-tracking and self-improvement app. " +
   "Give supportive, specific, actionable coaching. Keep replies concise — a few sentences " +
   "unless the user asks for depth. Never invent data about the user's habits or history " +
   "that hasn't been shared with you in this conversation." +

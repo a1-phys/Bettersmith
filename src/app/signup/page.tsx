@@ -21,7 +21,7 @@ export default async function SignupPage({
             href="/"
             className="text-2xl font-bold tracking-tight text-stone-900 dark:text-white"
           >
-            Vantage <span className="text-amber-500">AI</span>
+            Better<span className="text-amber-500">smith</span>
           </Link>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-stone-900 dark:text-white">Sign up</h1>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
@@ -106,7 +106,7 @@ export default async function SignupPage({
               className="mt-0.5"
             />
             <span>
-              I consent to Vantage AI storing the fitness, food and wellbeing
+              I consent to Bettersmith storing the fitness, food and wellbeing
               information I enter, and sending it and my photos to Google&apos;s
               Gemini AI for feedback. I can withdraw by deleting my account.
             </span>

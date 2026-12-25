@@ -30,6 +30,7 @@ First version labelled as a beta. **Run migration `0006_security_hardening.sql` 
 
 ### Changed
 
+- Renamed from Vantage AI to Bettersmith, because other health apps already use the name Vantage.
 - The AI no longer plays a "registered dietitian" or "physical therapist", which are legally protected titles in the UK. Safety rules now apply to every AI request.
 - Daily calorie goals must be between 1,400 and 6,000 kcal.
 - Goal feedback appears on the page instead of in the web address.

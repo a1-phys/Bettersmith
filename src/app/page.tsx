@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-white dark:bg-stone-950 px-4 text-center">
       <h1 className="text-4xl font-bold tracking-tight text-stone-900 dark:text-white">
-        Vantage AI{" "}
+        Bettersmith{" "}
         <span className="align-middle text-base font-medium text-amber-500">
           beta
         </span>

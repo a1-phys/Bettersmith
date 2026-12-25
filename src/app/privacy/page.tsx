@@ -8,7 +8,7 @@ export default function PrivacyPage() {
     <LegalPage title="Privacy notice">
       <LegalSection heading="Who holds your data">
         <p>
-          {operator.name} runs Vantage AI and is responsible for your data.
+          {operator.name} runs Bettersmith and is responsible for your data.
           Contact: {operator.email}.
         </p>
       </LegalSection>
@@ -81,7 +81,7 @@ export default function PrivacyPage() {
       </LegalSection>
 
       <LegalSection heading="Age">
-        <p>Vantage AI is for people aged 18 and over.</p>
+        <p>Bettersmith is for people aged 18 and over.</p>
       </LegalSection>
     </LegalPage>
   );
