@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { login } from "@/app/actions/auth";
+import { noticeText } from "@/lib/notices";
 
 export default async function LoginPage({
   searchParams,
@@ -16,7 +17,7 @@ export default async function LoginPage({
             href="/"
             className="text-2xl font-bold tracking-tight text-stone-900 dark:text-white"
           >
-            Vantage <span className="text-amber-500">AI</span>
+            Better<span className="text-amber-500">smith</span>
           </Link>
           <h1 className="mt-4 text-2xl font-bold tracking-tight text-stone-900 dark:text-white">Log in</h1>
           <p className="mt-1 text-sm text-stone-600 dark:text-stone-400">
@@ -26,12 +27,12 @@ export default async function LoginPage({
 
         {message && (
           <p className="rounded-md bg-emerald-500/10 px-3 py-2 text-sm text-emerald-400">
-            {message}
+            {noticeText(message)}
           </p>
         )}
         {error && (
           <p className="rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-400">
-            {error}
+            {noticeText(error)}
           </p>
         )}
 
@@ -52,12 +53,20 @@ export default async function LoginPage({
             />
           </div>
           <div>
-            <label
-              htmlFor="password"
-              className="block text-sm text-stone-700 dark:text-stone-300"
-            >
-              Password
-            </label>
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="password"
+                className="block text-sm text-stone-700 dark:text-stone-300"
+              >
+                Password
+              </label>
+              <Link
+                href="/forgot-password"
+                className="text-xs text-amber-600 dark:text-amber-400 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <input
               id="password"
               name="password"

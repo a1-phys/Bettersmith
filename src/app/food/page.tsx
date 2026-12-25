@@ -22,7 +22,8 @@ export default async function FoodPage() {
             Food scanner
           </h1>
           <p className="mb-6 text-sm text-stone-500">
-            Upload a meal photo for a calorie and macro estimate — plus 5 XP.
+            Upload a meal photo for a rough calorie and macro estimate, plus 5
+            XP. Never use it to check for allergens or to dose medication.
           </p>
         </div>
         <FoodScan />

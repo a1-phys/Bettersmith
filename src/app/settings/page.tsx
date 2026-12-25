@@ -2,13 +2,15 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/app-header";
 import { DeleteAccountForm } from "@/components/delete-account-form";
+import { NutritionGoalForm } from "@/components/nutrition-goal-form";
 import { logout } from "@/app/actions/auth";
 import {
   updateDisplayName,
   updateEmail,
   updatePassword,
 } from "@/app/actions/settings";
-import { updateNutritionGoal } from "@/app/actions/workout";
+import { MAX_DISPLAY_NAME, MIN_PASSWORD_LENGTH } from "@/lib/limits";
+import { noticeText } from "@/lib/notices";
 
 const CARD =
   "mb-6 rounded-xl border border-stone-200 bg-white p-4 shadow-sm dark:border-stone-800 dark:bg-stone-900/30 dark:shadow-none";
@@ -49,12 +51,12 @@ export default async function SettingsPage({
 
         {message && (
           <p className="mb-6 rounded-md bg-emerald-500/10 px-3 py-2 text-sm text-emerald-400">
-            {message}
+            {noticeText(message)}
           </p>
         )}
         {error && (
           <p className="mb-6 rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-400">
-            {error}
+            {noticeText(error)}
           </p>
         )}
 
@@ -63,6 +65,7 @@ export default async function SettingsPage({
           <form action={updateDisplayName} className="flex gap-2">
             <input
               name="displayName"
+              maxLength={MAX_DISPLAY_NAME}
               defaultValue={profile?.display_name ?? ""}
               required
               className={`flex-1 ${INPUT}`}
@@ -72,7 +75,8 @@ export default async function SettingsPage({
             </button>
           </form>
           <p className="mt-2 text-xs text-stone-400 dark:text-stone-600">
-            Shown on the leaderboard.
+            Every signed-in user can see this on the leaderboard, so don&apos;t use
+            your real name.
           </p>
         </section>
 
@@ -100,9 +104,9 @@ export default async function SettingsPage({
             <input
               name="password"
               type="password"
-              placeholder="New password"
+              placeholder={`New password (${MIN_PASSWORD_LENGTH}+ characters)`}
               required
-              minLength={6}
+              minLength={MIN_PASSWORD_LENGTH}
               className={`flex-1 ${INPUT}`}
             />
             <button type="submit" className={SAVE_BUTTON}>
@@ -115,34 +119,10 @@ export default async function SettingsPage({
           <h2 className="mb-3 text-sm font-semibold text-stone-900 dark:text-white">
             Fitness &amp; nutrition goal
           </h2>
-          <form action={updateNutritionGoal} className="space-y-3">
-            <div>
-              <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
-                365-day goal
-              </label>
-              <textarea
-                name="goal365"
-                rows={2}
-                defaultValue={profile?.goal_365 ?? ""}
-                className={INPUT}
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs text-stone-600 dark:text-stone-400">
-                Daily calorie goal
-              </label>
-              <input
-                name="dailyCalorieGoal"
-                type="number"
-                min={0}
-                defaultValue={profile?.daily_calorie_goal ?? ""}
-                className={`w-32 ${INPUT}`}
-              />
-            </div>
-            <button type="submit" className={SAVE_BUTTON}>
-              Save &amp; get feedback
-            </button>
-          </form>
+          <NutritionGoalForm
+            goal={profile?.goal_365 ?? ""}
+            dailyCalories={profile?.daily_calorie_goal ?? null}
+          />
         </section>
 
         <section className={CARD}>

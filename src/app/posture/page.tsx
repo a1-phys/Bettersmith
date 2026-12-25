@@ -11,8 +11,9 @@ export default function PosturePage() {
             Posture check
           </h1>
           <p className="mb-6 text-sm text-stone-500">
-            Stand facing the camera or from the side, take a photo, and get an
-            assessment — plus 5 XP for checking in.
+            Stand facing the camera or from the side, take a photo, and get
+            general feedback, plus 5 XP. It isn&apos;t a medical assessment. If
+            you have pain or an injury, see a GP or physiotherapist.
           </p>
         </div>
         <PostureCheck />
