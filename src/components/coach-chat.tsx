@@ -83,6 +83,7 @@ export function CoachChat() {
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder="Message your coach…"
+          maxLength={4000}
           className="flex-1 rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-white outline-none focus:border-amber-500/60"
         />
         <button

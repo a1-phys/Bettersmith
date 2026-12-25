@@ -1,19 +1,23 @@
 import { NextResponse } from "next/server";
 import { Type } from "@google/genai";
 import { createClient } from "@/lib/supabase/server";
-import { getGeminiClient, GEMINI_MODEL } from "@/lib/gemini";
+import { claimAiRequest } from "@/lib/ai-quota";
+import { awardXp } from "@/lib/award-xp";
+import { getGeminiClient, GEMINI_MODEL, SAFETY_RULES } from "@/lib/gemini";
+import { MAX_DISH } from "@/lib/limits";
+import { noticeText } from "@/lib/notices";
+import { readPhoto } from "@/lib/photo-upload";
 
 const XP_PER_SCAN = 5;
 
 const FOOD_SYSTEM_PROMPT =
-  "You are a registered dietitian giving quick, practical feedback on a photo of a meal. " +
+  "You give quick, practical, general feedback on a photo of a meal. " +
   "Identify the dish, estimate calories and macros as reasonable ranges (you cannot know " +
   "exact portions from a photo — say so implicitly by giving rough figures), and give " +
   "honest, encouraging, actionable feedback grounded in mainstream nutrition science. " +
   "If the user has shared a body/fitness goal, make the tips concretely useful for that " +
-  "goal (e.g. calorie-deficit framing for a fat-loss goal, protein targets for a " +
-  "muscle-building goal) — but never contradict established nutrition science to flatter " +
-  "the goal.";
+  "goal, but never contradict established nutrition science to flatter the goal." +
+  SAFETY_RULES;
 
 const FOOD_SCHEMA = {
   type: Type.OBJECT,
@@ -50,15 +54,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await request.json();
-  const { imageBase64, mediaType } = body as {
-    imageBase64?: string;
-    mediaType?: "image/jpeg" | "image/png" | "image/gif" | "image/webp";
-  };
-
-  if (!imageBase64 || !mediaType) {
+  const photo = await readPhoto(request);
+  if (!photo) {
     return NextResponse.json(
-      { error: "Provide 'imageBase64' and 'mediaType'" },
+      { error: "That photo couldn't be read. Try a different one." },
       { status: 400 },
     );
   }
@@ -85,6 +84,13 @@ export async function POST(request: Request) {
     .filter(Boolean)
     .join(" ");
 
+  if (!(await claimAiRequest(user.id))) {
+    return NextResponse.json(
+      { error: noticeText("ai_limit_reached") },
+      { status: 429 },
+    );
+  }
+
   const gemini = getGeminiClient();
 
   const response = await gemini.models.generateContent({
@@ -98,7 +104,7 @@ export async function POST(request: Request) {
               `${goalContext}Analyze this meal: identify the dish, estimate calories and macros, ` +
               "and give 2-4 tips to make it healthier or better balanced relative to the stated goal.",
           },
-          { inlineData: { data: imageBase64, mimeType: mediaType } },
+          { inlineData: { data: photo, mimeType: "image/jpeg" } },
         ],
       },
     ],
@@ -135,10 +141,10 @@ export async function POST(request: Request) {
   }
 
   await Promise.all([
-    supabase.rpc("increment_xp", { delta: XP_PER_SCAN }),
+    awardXp(user.id, XP_PER_SCAN),
     supabase.from("food_logs").insert({
       user_id: user.id,
-      dish: scan.dish,
+      dish: scan.dish.slice(0, MAX_DISH),
       calories: scan.calorieEstimate,
       protein_grams: scan.proteinGrams,
       carbs_grams: scan.carbsGrams,

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { login } from "@/app/actions/auth";
+import { noticeText } from "@/lib/notices";
 
 export default async function LoginPage({
   searchParams,
@@ -26,12 +27,12 @@ export default async function LoginPage({
 
         {message && (
           <p className="rounded-md bg-emerald-500/10 px-3 py-2 text-sm text-emerald-400">
-            {message}
+            {noticeText(message)}
           </p>
         )}
         {error && (
           <p className="rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-400">
-            {error}
+            {noticeText(error)}
           </p>
         )}
 

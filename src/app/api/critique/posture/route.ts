@@ -1,16 +1,21 @@
 import { NextResponse } from "next/server";
 import { Type } from "@google/genai";
 import { createClient } from "@/lib/supabase/server";
-import { getGeminiClient, GEMINI_MODEL } from "@/lib/gemini";
+import { claimAiRequest } from "@/lib/ai-quota";
+import { awardXp } from "@/lib/award-xp";
+import { getGeminiClient, GEMINI_MODEL, SAFETY_RULES } from "@/lib/gemini";
+import { noticeText } from "@/lib/notices";
+import { readPhoto } from "@/lib/photo-upload";
 
 const XP_PER_CRITIQUE = 5;
 
 const POSTURE_SYSTEM_PROMPT =
-  "You are a physical therapist assessing posture from a single photo " +
+  "You give general posture feedback from a single photo " +
   "(front-on or side-on standing shot). Look for forward head posture, " +
   "rounded/uneven shoulders, pelvic tilt, spinal curvature, and knee " +
   "alignment. Be specific and encouraging, and note you're working from a " +
-  "single 2D photo so the assessment is a starting point, not a diagnosis.";
+  "single 2D photo so this is general feedback, not a diagnosis." +
+  SAFETY_RULES;
 
 const CRITIQUE_SCHEMA = {
   type: Type.OBJECT,
@@ -44,15 +49,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const body = await request.json();
-  const { imageBase64, mediaType } = body as {
-    imageBase64?: string;
-    mediaType?: "image/jpeg" | "image/png" | "image/gif" | "image/webp";
-  };
-
-  if (!imageBase64 || !mediaType) {
+  const photo = await readPhoto(request);
+  if (!photo) {
     return NextResponse.json(
-      { error: "Provide 'imageBase64' and 'mediaType'" },
+      { error: "That photo couldn't be read. Try a different one." },
       { status: 400 },
     );
   }
@@ -61,6 +61,13 @@ export async function POST(request: Request) {
     return NextResponse.json(
       { error: "GEMINI_API_KEY is not configured on the server" },
       { status: 500 },
+    );
+  }
+
+  if (!(await claimAiRequest(user.id))) {
+    return NextResponse.json(
+      { error: noticeText("ai_limit_reached") },
+      { status: 429 },
     );
   }
 
@@ -75,7 +82,7 @@ export async function POST(request: Request) {
           {
             text: "Assess this person's posture: a score from 1-10, a one-sentence summary, 2-4 specific issues, and 2-4 concrete fixes (stretches, exercises, or cues).",
           },
-          { inlineData: { data: imageBase64, mimeType: mediaType } },
+          { inlineData: { data: photo, mimeType: "image/jpeg" } },
         ],
       },
     ],
@@ -103,7 +110,7 @@ export async function POST(request: Request) {
     );
   }
 
-  await supabase.rpc("increment_xp", { delta: XP_PER_CRITIQUE });
+  await awardXp(user.id, XP_PER_CRITIQUE);
 
   return NextResponse.json({ critique });
 }
