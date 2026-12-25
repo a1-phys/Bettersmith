@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { completeOnboarding, skipOnboarding } from "@/app/actions/workout";
+import { MAX_GOAL, MAX_TRAITS } from "@/lib/limits";
 
 export default async function OnboardingPage() {
   const supabase = await createClient();
@@ -50,12 +51,14 @@ export default async function OnboardingPage() {
             </label>
             <textarea
               name="traits"
+              maxLength={MAX_TRAITS}
               rows={3}
               placeholder="e.g. I'm introverted, I struggle with consistency, I have low energy in the mornings…"
               className="w-full rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-white outline-none focus:border-amber-500/60"
             />
             <p className="mt-1 text-xs text-stone-400 dark:text-stone-600">
-              Your coach uses this to suggest goals that actually fit you.
+              Sent to Google&apos;s Gemini AI to build your plan. Leave out medical
+              conditions and anything you wouldn&apos;t want to share.
             </p>
           </div>
 
@@ -65,6 +68,7 @@ export default async function OnboardingPage() {
             </label>
             <textarea
               name="goal365"
+              maxLength={MAX_GOAL}
               rows={2}
               placeholder="e.g. Run a 10k, build a consistent gym habit, feel more confident socially…"
               className="w-full rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-white outline-none focus:border-amber-500/60"

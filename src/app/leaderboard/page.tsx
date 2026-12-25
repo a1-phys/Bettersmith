@@ -6,6 +6,12 @@ import { levelForXp } from "@/lib/xp";
 
 const RANK_MEDALS: Record<number, string> = { 0: "🥇", 1: "🥈", 2: "🥉" };
 
+type LeaderboardRow = {
+  display_name: string;
+  xp: number;
+  is_current_user: boolean;
+};
+
 export default async function LeaderboardPage() {
   const supabase = await createClient();
   const {
@@ -16,11 +22,7 @@ export default async function LeaderboardPage() {
     redirect("/login");
   }
 
-  const { data: profiles } = await supabase
-    .from("profiles")
-    .select("id, display_name, xp")
-    .order("xp", { ascending: false })
-    .limit(50);
+  const { data: profiles } = await supabase.rpc("get_leaderboard");
 
   return (
     <div className="min-h-screen bg-white dark:bg-stone-950">
@@ -43,11 +45,11 @@ export default async function LeaderboardPage() {
         )}
 
         <ol className="space-y-2">
-          {profiles?.map((profile, index) => {
-            const isCurrentUser = profile.id === user.id;
+          {profiles?.map((profile: LeaderboardRow, index: number) => {
+            const isCurrentUser = profile.is_current_user;
             return (
               <li
-                key={profile.id}
+                key={index}
                 className={`flex items-center justify-between rounded-xl border px-4 py-3 shadow-sm transition-all dark:shadow-none ${
                   isCurrentUser
                     ? "border-amber-500/50 bg-amber-500/5"
@@ -59,7 +61,7 @@ export default async function LeaderboardPage() {
                     {RANK_MEDALS[index] ?? index + 1}
                   </span>
                   <span className="text-sm font-medium text-stone-900 dark:text-white">
-                    {profile.display_name ?? "Member"}
+                    {profile.display_name}
                     {isCurrentUser && (
                       <span className="ml-2 text-xs text-amber-500 dark:text-amber-400">
                         (you)

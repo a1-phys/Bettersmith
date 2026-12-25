@@ -2,6 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { awardXp } from "@/lib/award-xp";
+import { MAX_REPS } from "@/lib/limits";
 
 export type Exercise = "pushup" | "situp" | "squat";
 
@@ -22,7 +24,12 @@ export async function logExercise(formData: FormData) {
 
   const exercise = formData.get("exercise") as Exercise;
   const reps = Number(formData.get("reps"));
-  if (!VALID_EXERCISES.has(exercise) || !Number.isFinite(reps) || reps <= 0) {
+  if (
+    !VALID_EXERCISES.has(exercise) ||
+    !Number.isInteger(reps) ||
+    reps < 1 ||
+    reps > MAX_REPS
+  ) {
     return;
   }
 
@@ -31,7 +38,7 @@ export async function logExercise(formData: FormData) {
     .insert({ user_id: user.id, exercise, reps });
 
   if (!error) {
-    await supabase.rpc("increment_xp", { delta: reps * XP_PER_REP[exercise] });
+    await awardXp(user.id, reps * XP_PER_REP[exercise]);
   }
   revalidatePath("/dashboard");
   revalidatePath("/leaderboard");

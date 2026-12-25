@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { resetPassword } from "@/app/actions/auth";
+import { MIN_PASSWORD_LENGTH } from "@/lib/limits";
+import { noticeText } from "@/lib/notices";
 
 export default async function ResetPasswordPage({
   searchParams,
@@ -28,7 +30,7 @@ export default async function ResetPasswordPage({
 
         {error && (
           <p className="rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-400">
-            {error}
+            {noticeText(error)}
           </p>
         )}
 
@@ -45,7 +47,7 @@ export default async function ResetPasswordPage({
               name="password"
               type="password"
               required
-              minLength={6}
+              minLength={MIN_PASSWORD_LENGTH}
               className="mt-1 w-full rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-stone-900 dark:text-white outline-none focus:border-amber-500/60"
             />
           </div>

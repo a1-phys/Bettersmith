@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/app-header";
 import { addSuggestedHabit, regeneratePlan } from "@/app/actions/workout";
+import { noticeText } from "@/lib/notices";
 
 type Plan = {
   motivation: string;
@@ -14,7 +15,12 @@ type Plan = {
   }[];
 };
 
-export default async function WorkoutPage() {
+export default async function WorkoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
   const supabase = await createClient();
   const {
     data: { user },
@@ -34,24 +40,13 @@ export default async function WorkoutPage() {
     redirect("/onboarding");
   }
 
-  let { data: latestPlan } = await supabase
+  const { data: latestPlan } = await supabase
     .from("workout_plans")
     .select("plan, created_at")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false })
     .limit(1)
     .maybeSingle();
-
-  if (!latestPlan) {
-    await regeneratePlan();
-    ({ data: latestPlan } = await supabase
-      .from("workout_plans")
-      .select("plan, created_at")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle());
-  }
 
   const plan = latestPlan?.plan as Plan | undefined;
 
@@ -71,15 +66,21 @@ export default async function WorkoutPage() {
               type="submit"
               className="rounded-md border border-stone-200 bg-white px-3 py-2 text-xs font-medium text-stone-900 shadow-sm transition-colors hover:bg-stone-100 dark:border-stone-800 dark:bg-stone-900/30 dark:text-white dark:shadow-none dark:hover:bg-stone-900"
             >
-              Regenerate
+              {plan ? "Regenerate" : "Generate"}
             </button>
           </form>
         </div>
 
+        {error && (
+          <p className="mb-6 rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-400">
+            {noticeText(error)}
+          </p>
+        )}
+
         {!plan && (
           <p className="rounded-xl border border-dashed border-stone-200 dark:border-stone-800 px-4 py-8 text-center text-sm text-stone-500">
             {process.env.GEMINI_API_KEY
-              ? "Couldn't generate a plan just now — try Regenerate."
+              ? "No plan yet. Press Generate to make one."
               : "GEMINI_API_KEY isn't configured on the server yet."}
           </p>
         )}

@@ -4,7 +4,18 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { Type } from "@google/genai";
 import { createClient } from "@/lib/supabase/server";
-import { getGeminiClient, GEMINI_MODEL } from "@/lib/gemini";
+import { claimAiRequest } from "@/lib/ai-quota";
+import { textField } from "@/lib/form";
+import { getGeminiClient, GEMINI_MODEL, SAFETY_RULES } from "@/lib/gemini";
+import {
+  MAX_DAILY_CALORIES,
+  MAX_GOAL,
+  MAX_HABIT_NAME,
+  MAX_TRAITS,
+  MIN_DAILY_CALORIES,
+} from "@/lib/limits";
+
+const EXPERIENCE_LEVELS = ["beginner", "intermediate", "advanced"];
 
 const PLAN_SYSTEM_PROMPT =
   "You are an encouraging fitness and habit coach. Given a person's experience " +
@@ -14,7 +25,8 @@ const PLAN_SYSTEM_PROMPT =
   "suggest a small social habit; if inconsistent, suggest something very short " +
   "and easy to repeat daily). The starter routine should be genuinely easy for " +
   "their experience level — a beginner's starter routine should take under 5 " +
-  "minutes. The weekly plan should be realistic and scale with experience level.";
+  "minutes. The weekly plan should be realistic and scale with experience level." +
+  SAFETY_RULES;
 
 const PLAN_SCHEMA = {
   type: Type.OBJECT,
@@ -98,9 +110,10 @@ export async function completeOnboarding(formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user) return;
 
-  const experienceLevel = formData.get("experienceLevel") as string;
-  const traits = (formData.get("traits") as string)?.trim();
-  const goal365 = (formData.get("goal365") as string)?.trim();
+  const experienceLevel = textField(formData, "experienceLevel", 20);
+  if (!EXPERIENCE_LEVELS.includes(experienceLevel)) return;
+  const traits = textField(formData, "traits", MAX_TRAITS);
+  const goal365 = textField(formData, "goal365", MAX_GOAL);
 
   await supabase
     .from("profiles")
@@ -140,6 +153,9 @@ async function generatePlanForCurrentUser() {
   if (!user) return;
 
   if (!process.env.GEMINI_API_KEY) return;
+  if (!(await claimAiRequest(user.id))) {
+    redirect("/workout?error=ai_limit_reached");
+  }
 
   const { data: profile } = await supabase
     .from("profiles")
@@ -186,20 +202,45 @@ async function generatePlanForCurrentUser() {
   if (profile?.daily_calorie_goal == null && plan.dailyCalorieGoal) {
     await supabase
       .from("profiles")
-      .update({ daily_calorie_goal: plan.dailyCalorieGoal })
+      .update({
+        daily_calorie_goal: Math.min(
+          Math.max(Math.round(plan.dailyCalorieGoal), MIN_DAILY_CALORIES),
+          MAX_DAILY_CALORIES,
+        ),
+      })
       .eq("id", user.id);
   }
 }
 
-export async function updateNutritionGoal(formData: FormData) {
+export type NutritionGoalResult = { feedback?: string; error?: string };
+
+export async function updateNutritionGoal(
+  _previous: NutritionGoalResult,
+  formData: FormData,
+): Promise<NutritionGoalResult> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) return { error: "Log in again to save this." };
 
-  const goal365 = (formData.get("goal365") as string)?.trim();
-  const dailyCalorieGoal = Number(formData.get("dailyCalorieGoal"));
+  const goal365 = textField(formData, "goal365", MAX_GOAL);
+  const calorieText = textField(formData, "dailyCalorieGoal", 10);
+  const dailyCalorieGoal = calorieText === "" ? null : Number(calorieText);
+  if (
+    dailyCalorieGoal !== null &&
+    !(
+      Number.isInteger(dailyCalorieGoal) &&
+      dailyCalorieGoal >= MIN_DAILY_CALORIES &&
+      dailyCalorieGoal <= MAX_DAILY_CALORIES
+    )
+  ) {
+    return {
+      error:
+        `Enter a daily goal between ${MIN_DAILY_CALORIES} and ${MAX_DAILY_CALORIES} kcal. ` +
+        "If you think you need less, speak to a GP or dietitian first.",
+    };
+  }
 
   const { data: previous } = await supabase
     .from("profiles")
@@ -211,14 +252,12 @@ export async function updateNutritionGoal(formData: FormData) {
     .from("profiles")
     .update({
       goal_365: goal365,
-      daily_calorie_goal: Number.isFinite(dailyCalorieGoal)
-        ? dailyCalorieGoal
-        : null,
+      daily_calorie_goal: dailyCalorieGoal,
     })
     .eq("id", user.id);
 
   let feedback = "Goal updated.";
-  if (process.env.GEMINI_API_KEY) {
+  if (process.env.GEMINI_API_KEY && (await claimAiRequest(user.id))) {
     const gemini = getGeminiClient();
     const response = await gemini.models.generateContent({
       model: GEMINI_MODEL,
@@ -231,7 +270,7 @@ export async function updateNutritionGoal(formData: FormData) {
                 `Previous 365-day goal: ${previous?.goal_365 ?? "none"}\n` +
                 `Previous daily calorie goal: ${previous?.daily_calorie_goal ?? "none"}\n` +
                 `New 365-day goal: ${goal365 || "none"}\n` +
-                `New daily calorie goal: ${dailyCalorieGoal || "none"}\n\n` +
+                `New daily calorie goal: ${dailyCalorieGoal ?? "none"}\n\n` +
                 "In 2-3 sentences, tell the person what this change means practically " +
                 "and what they should adjust (workout focus, macros, etc.) — grounded " +
                 "in mainstream nutrition/fitness science.",
@@ -241,7 +280,8 @@ export async function updateNutritionGoal(formData: FormData) {
       ],
       config: {
         systemInstruction:
-          "You are a concise, encouraging fitness and nutrition coach reacting to a goal change.",
+          "You are a concise, encouraging fitness and nutrition coach reacting to a goal change." +
+          SAFETY_RULES,
       },
     });
     feedback = response.text ?? feedback;
@@ -249,7 +289,7 @@ export async function updateNutritionGoal(formData: FormData) {
 
   revalidatePath("/settings");
   revalidatePath("/nutrition");
-  redirect(`/settings?message=${encodeURIComponent(feedback)}`);
+  return { feedback };
 }
 
 export async function addSuggestedHabit(name: string) {
@@ -259,7 +299,9 @@ export async function addSuggestedHabit(name: string) {
   } = await supabase.auth.getUser();
   if (!user) return;
 
-  await supabase.from("habits").insert({ user_id: user.id, name });
+  await supabase
+    .from("habits")
+    .insert({ user_id: user.id, name: name.slice(0, MAX_HABIT_NAME) });
   revalidatePath("/workout");
   revalidatePath("/dashboard");
 }

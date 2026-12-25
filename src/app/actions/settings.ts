@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { textField } from "@/lib/form";
+import { MAX_DISPLAY_NAME, MIN_PASSWORD_LENGTH } from "@/lib/limits";
 
 export async function updateDisplayName(formData: FormData) {
   const supabase = await createClient();
@@ -12,7 +14,7 @@ export async function updateDisplayName(formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user) return;
 
-  const displayName = (formData.get("displayName") as string)?.trim();
+  const displayName = textField(formData, "displayName", MAX_DISPLAY_NAME);
   if (!displayName) return;
 
   const { error } = await supabase
@@ -21,12 +23,12 @@ export async function updateDisplayName(formData: FormData) {
     .eq("id", user.id);
 
   if (error) {
-    redirect(`/settings?error=${encodeURIComponent(error.message)}`);
+    redirect(`/settings?error=${error.code}`);
   }
 
   revalidatePath("/settings");
   revalidatePath("/leaderboard");
-  redirect("/settings?message=Username updated");
+  redirect("/settings?message=username_updated");
 }
 
 export async function updateEmail(formData: FormData) {
@@ -36,18 +38,16 @@ export async function updateEmail(formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user) return;
 
-  const email = (formData.get("email") as string)?.trim();
+  const email = textField(formData, "email", 254);
   if (!email) return;
 
   const { error } = await supabase.auth.updateUser({ email });
 
   if (error) {
-    redirect(`/settings?error=${encodeURIComponent(error.message)}`);
+    redirect(`/settings?error=${error.code}`);
   }
 
-  redirect(
-    "/settings?message=Check your new email address to confirm the change",
-  );
+  redirect("/settings?message=check_new_email");
 }
 
 export async function updatePassword(formData: FormData) {
@@ -57,18 +57,21 @@ export async function updatePassword(formData: FormData) {
   } = await supabase.auth.getUser();
   if (!user) return;
 
-  const password = formData.get("password") as string;
-  if (!password || password.length < 6) {
-    redirect("/settings?error=Password must be at least 6 characters");
+  const password = String(formData.get("password"));
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    redirect("/settings?error=weak_password");
   }
 
   const { error } = await supabase.auth.updateUser({ password });
 
   if (error) {
-    redirect(`/settings?error=${encodeURIComponent(error.message)}`);
+    redirect(`/settings?error=${error.code}`);
   }
 
-  redirect("/settings?message=Password updated");
+  // Sign out every other device, in case the old password was stolen.
+  await supabase.auth.signOut({ scope: "others" });
+
+  redirect("/settings?message=password_updated");
 }
 
 export async function deleteAccount() {
@@ -78,17 +81,11 @@ export async function deleteAccount() {
   } = await supabase.auth.getUser();
   if (!user) return;
 
-  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    redirect(
-      "/settings?error=Account deletion isn't configured yet — ask the site owner to add SUPABASE_SERVICE_ROLE_KEY",
-    );
-  }
-
   const admin = createAdminClient();
   const { error } = await admin.auth.admin.deleteUser(user.id);
 
   if (error) {
-    redirect(`/settings?error=${encodeURIComponent(error.message)}`);
+    redirect(`/settings?error=${error.code}`);
   }
 
   await supabase.auth.signOut();
