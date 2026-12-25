@@ -12,6 +12,7 @@ const protectedRoutes = [
   "/settings",
   "/onboarding",
   "/workout",
+  "/reset-password",
 ];
 
 export async function proxy(request: NextRequest) {
