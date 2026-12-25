@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PhotoInput } from "@/components/photo-input";
 import { CloseIcon } from "@/components/icons";
+import { preparePhoto } from "@/lib/prepare-photo";
 
 type Critique = {
   score: number;
@@ -10,19 +11,6 @@ type Critique = {
   issues: string[];
   fixes: string[];
 };
-
-function fileToBase64(file: File): Promise<{ data: string; mediaType: string }> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result as string;
-      const [, data] = result.split(",");
-      resolve({ data, mediaType: file.type });
-    };
-    reader.onerror = () => reject(reader.error);
-    reader.readAsDataURL(file);
-  });
-}
 
 export function PostureCheck() {
   const [file, setFile] = useState<File | null>(null);
@@ -50,11 +38,11 @@ export function PostureCheck() {
     setError(null);
 
     try {
-      const { data, mediaType } = await fileToBase64(file);
+      const photo = await preparePhoto(file);
       const res = await fetch("/api/critique/posture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ imageBase64: data, mediaType }),
+        body: JSON.stringify({ photo }),
       });
       const json = await res.json();
 

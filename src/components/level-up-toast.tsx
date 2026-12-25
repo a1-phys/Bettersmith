@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-const STORAGE_KEY = "vantage-last-seen-level";
+const STORAGE_KEY = "bettersmith-last-seen-level";
 
 export function LevelUpToast({
   level,

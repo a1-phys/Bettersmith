@@ -17,6 +17,7 @@ import { computeStreak, daysAgoDateOnly, todayDateOnly } from "@/lib/habits";
 import { levelForXp, levelProgress, titleForLevel } from "@/lib/xp";
 import { computeBadges } from "@/lib/badges";
 import { relativeTime } from "@/lib/time";
+import { MAX_HABIT_NAME, MAX_REPS } from "@/lib/limits";
 
 const BADGE_STYLES: Record<string, string> = {
   "first-habit": "border-amber-500/30 bg-amber-500/10 text-amber-300",
@@ -275,6 +276,7 @@ export default async function DashboardPage() {
           <input
             name="name"
             required
+            maxLength={MAX_HABIT_NAME}
             placeholder="Add a new habit — e.g. Morning run"
             className="flex-1 rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-white outline-none focus:border-amber-500/60"
           />
@@ -366,6 +368,7 @@ export default async function DashboardPage() {
               name="reps"
               type="number"
               min={1}
+              max={MAX_REPS}
               required
               placeholder="Reps"
               className="w-24 rounded-md border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-900 px-3 py-2 text-sm text-stone-900 dark:text-white outline-none focus:border-amber-500/60"
