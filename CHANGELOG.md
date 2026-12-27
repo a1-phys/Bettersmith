@@ -2,6 +2,16 @@
 
 Versions follow [Semantic Versioning](https://semver.org). Anything below `1.0.0` is in development and may change without notice. Versions before `0.3.0-beta.1` were numbered afterwards, from the commit history.
 
+## Unreleased
+
+### Added
+
+- Automated tests for the date and streak rules. Run them with `npm test`.
+
+### Fixed
+
+- Days now start at midnight UK time instead of midnight UTC. During British Summer Time, habits, reps and meals logged between midnight and 1am counted towards the day before, which could break a streak or block logging a habit for the new day.
+
 ## 0.3.0-beta.1 (25 December 2026)
 
 First version labelled as a beta. **Run migration `0006_security_hardening.sql` when you deploy this.**

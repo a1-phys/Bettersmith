@@ -19,17 +19,19 @@ A self-improvement web app, called Vantage AI until version `0.3.0-beta.1`: habi
 
 Every version below `1.0.0` is a development version. Don't run anything older than `0.3.0-beta.1`. Details are in [CHANGELOG.md](CHANGELOG.md).
 
-Still missing: data export, automated tests, content reporting inside the app, and a professional legal review of the terms and privacy notice.
+Still missing: data export, wider automated tests (only the date and streak rules are covered so far), content reporting inside the app, and a professional legal review of the terms and privacy notice.
 
 ## Run it locally
 
-Needs Node.js 22 or later and a [Supabase](https://supabase.com) project.
+Needs Node.js 22.18 or later and a [Supabase](https://supabase.com) project.
 
 1. Run `npm install`.
 2. Copy `.env.local.example` to `.env.local` and fill in every value.
 3. In the Supabase SQL editor, run each file in `supabase/migrations` in number order.
 4. In Supabase, go to Authentication, then Email templates, then Reset password, and set the link to `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}`.
 5. Run `npm run dev` and open http://localhost:3000.
+
+Before opening a pull request, run `npm run lint`, `npm run typecheck` and `npm test`.
 
 Upgrading from `0.2.0`: run migration `0006` and deploy the new code together. Each breaks without the other.
 

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { AppHeader } from "@/components/app-header";
-import { daysAgoDateOnly } from "@/lib/habits";
+import { daysBefore, startOfDay, toDateOnly, todayDateOnly } from "@/lib/habits";
 
 export default async function NutritionPage() {
   const supabase = await createClient();
@@ -21,24 +21,24 @@ export default async function NutritionPage() {
     .maybeSingle();
 
   const goal = profile?.daily_calorie_goal ?? null;
-  const cutoff = daysAgoDateOnly(13);
+  const today = todayDateOnly();
 
   const { data: logs } = await supabase
     .from("food_logs")
     .select("dish, calories, created_at")
     .eq("user_id", user.id)
-    .gte("created_at", `${cutoff}T00:00:00Z`)
+    .gte("created_at", startOfDay(daysBefore(today, 13)))
     .order("created_at", { ascending: false });
 
   const caloriesByDay = new Map<string, number>();
   const days: string[] = [];
   for (let i = 13; i >= 0; i--) {
-    const day = daysAgoDateOnly(i);
+    const day = daysBefore(today, i);
     days.push(day);
     caloriesByDay.set(day, 0);
   }
   for (const log of logs ?? []) {
-    const day = log.created_at.slice(0, 10);
+    const day = toDateOnly(new Date(log.created_at));
     if (caloriesByDay.has(day)) {
       caloriesByDay.set(day, (caloriesByDay.get(day) ?? 0) + log.calories);
     }
