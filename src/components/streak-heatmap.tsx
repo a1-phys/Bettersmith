@@ -1,13 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { daysBefore } from "@/lib/habits";
 
 const CELL = 11;
 const GAP = 3;
-
-function toDateOnly(date: Date): string {
-  return date.toISOString().slice(0, 10);
-}
 
 function formatDate(iso: string): string {
   return new Date(`${iso}T00:00:00`).toLocaleDateString(undefined, {
@@ -30,22 +27,21 @@ type Tooltip = { x: number; y: number; date: string; count: number };
 
 export function StreakHeatmap({
   countsByDate,
+  today,
   weeks = 16,
 }: {
   countsByDate: Map<string, number>;
+  today: string;
   weeks?: number;
 }) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [tooltip, setTooltip] = useState<Tooltip | null>(null);
 
-  const today = new Date();
   const totalDays = weeks * 7;
   const days: { date: string; count: number }[] = [];
 
   for (let i = totalDays - 1; i >= 0; i--) {
-    const d = new Date(today);
-    d.setDate(d.getDate() - i);
-    const key = toDateOnly(d);
+    const key = daysBefore(today, i);
     days.push({ date: key, count: countsByDate.get(key) ?? 0 });
   }
 

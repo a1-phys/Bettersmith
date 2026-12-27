@@ -13,7 +13,14 @@ import {
 } from "@/components/icons";
 import { createHabit, deleteHabit, logHabitToday } from "@/app/actions/habits";
 import { logExercise, type Exercise } from "@/app/actions/exercise";
-import { computeStreak, daysAgoDateOnly, todayDateOnly } from "@/lib/habits";
+import {
+  computeStreak,
+  daysBefore,
+  startOfDay,
+  TIME_ZONE,
+  toDateOnly,
+  todayDateOnly,
+} from "@/lib/habits";
 import { levelForXp, levelProgress, titleForLevel } from "@/lib/xp";
 import { computeBadges } from "@/lib/badges";
 import { relativeTime } from "@/lib/time";
@@ -74,7 +81,8 @@ export default async function DashboardPage() {
     .order("created_at", { ascending: true });
 
   const habitIds = (habits ?? []).map((h) => h.id);
-  const cutoff = daysAgoDateOnly(400);
+  const today = todayDateOnly();
+  const cutoff = daysBefore(today, 400);
   const habitNameById = new Map((habits ?? []).map((h) => [h.id, h.name]));
 
   const [{ data: logs }, { data: profile }, { data: exercises }, { data: recentLogs }] =
@@ -110,13 +118,11 @@ export default async function DashboardPage() {
           }),
     ]);
 
-  const today = todayDateOnly();
-
   const { data: todaysFood } = await supabase
     .from("food_logs")
     .select("calories")
     .eq("user_id", user.id)
-    .gte("created_at", `${today}T00:00:00Z`);
+    .gte("created_at", startOfDay(today));
 
   const logsByHabit = new Map<string, string[]>();
   const activityByDate = new Map<string, number>();
@@ -137,11 +143,11 @@ export default async function DashboardPage() {
     .filter((e) => e.exercise === "pushup")
     .reduce((sum, e) => sum + e.reps, 0);
   const repsToday = (exercises ?? [])
-    .filter((e) => e.created_at.slice(0, 10) === today)
+    .filter((e) => toDateOnly(new Date(e.created_at)) === today)
     .reduce((sum, e) => sum + e.reps, 0);
   const maxStreak = Math.max(
     0,
-    ...(habits ?? []).map((h) => computeStreak(logsByHabit.get(h.id) ?? [])),
+    ...(habits ?? []).map((h) => computeStreak(logsByHabit.get(h.id) ?? [], today)),
   );
   const badges = computeBadges({
     habitCount: habits?.length ?? 0,
@@ -183,6 +189,7 @@ export default async function DashboardPage() {
         </h1>
         <p className="mb-4 text-sm text-stone-500">
           {new Date().toLocaleDateString(undefined, {
+            timeZone: TIME_ZONE,
             weekday: "long",
             month: "long",
             day: "numeric",
@@ -226,7 +233,7 @@ export default async function DashboardPage() {
           <p className="mb-2 text-xs font-medium text-stone-500">
             Activity, last 16 weeks
           </p>
-          <StreakHeatmap countsByDate={activityByDate} />
+          <StreakHeatmap countsByDate={activityByDate} today={today} />
         </div>
 
         <div className="mb-8 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900/30 p-5 shadow-sm dark:shadow-none">
@@ -297,7 +304,7 @@ export default async function DashboardPage() {
         <ul className="space-y-3">
           {habits?.map((habit) => {
             const loggedDates = logsByHabit.get(habit.id) ?? [];
-            const streak = computeStreak(loggedDates);
+            const streak = computeStreak(loggedDates, today);
             const doneToday = loggedDates.includes(today);
 
             return (
